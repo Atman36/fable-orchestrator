@@ -420,6 +420,10 @@ dispatching or changing project files. Prior heads do no more project work
 after RELEASE. Launcher acceptance, a receipt or an expired timestamp is
 **not** proof that the old head stopped. Without a verified runtime ownership
 guard, hand off manually with operator confirmation; stop on any conflict.
+**Successor head runtime (owner rule, 2026-11-05):** launch a new head in
+OMP on Opus 5.5, never as a Codex agent. Example:
+`orca worktree create --name <task> --no-parent --agent omp --model anthropic/claude-opus-5-5 --prompt "<brief>" --json`.
+Codex models (Sol, Terra and others) remain workers and reviewers under that head.
 
 ## Loop mode (recurring / scheduled runs)
 

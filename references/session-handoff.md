@@ -99,6 +99,23 @@ STATE and NEXT-SESSION checksums and current Git branch/HEAD; run it with `--pha
 publishing the handoff and `--phase ack` after writing ACK. **A passing
 validation checks a snapshot, not worker liveness or exclusivity**.
 
+## Launching the successor head (owner rule, 2026-11-05)
+
+Start the new head in **OMP on Opus 5.5**, not as a Codex agent. A Codex head
+is a routing error even when Sol is the Codex-native default.
+
+```sh
+orca worktree create --name <task> --no-parent --agent omp \
+  --model anthropic/claude-opus-5-5 \
+  --prompt "Read and follow <taskdir>/specs/<NEXT-HEAD-PROMPT>.md exactly" --json
+```
+
+Use `orca agent launch --agent omp --model anthropic/claude-opus-5-5 ...` for an
+existing worktree. The handoff counts as done only when the receipt shows
+agent type `omp`, the requested model, and a delivered prompt
+(`journaled`/`handed-to-terminal`). If OMP or Opus 5.5 is unavailable, stop and
+report it. Never fall back to a Codex head.
+
 ## Implementing enforced ownership (separate runtime work)
 
 A reliable automatic transfer requires a common authority with atomic claim
