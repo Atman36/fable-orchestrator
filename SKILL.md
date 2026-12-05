@@ -235,6 +235,15 @@ fork that halts the pipeline for one narrow question. Standing gates:
   copy-pasteable command for them, and confirm the run by its EFFECT (a
   freshness query, a row count) — never by the report that it ran.
 
+**Deferred gate.** When a task waits for evidence or an owner decision, record
+the gate ID, exact action, target, revision, and missing evidence or decision
+in the authoritative task record. End the affected run without holding a
+worker. On resume, re-read the gate and its evidence: ignore duplicate
+deliveries, leave stale gates blocked, and reconcile any uncertain prior
+effect before retrying. A wake-up is a signal to re-check, not authorization
+to act. Red actions still require explicit approval for that exact action
+through the supported permission path.
+
 ## Model routing
 
 For OMP advisors, reviewer priorities, event hooks, model routing or served-tier
