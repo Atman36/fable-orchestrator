@@ -16,6 +16,15 @@ verifier still validates the result.
 - **Journal preflight:** run `python3 scripts/feedback-log.py audit` before
   counting. Malformed records or exact duplicates block consolidation;
   provenance warnings require investigation. Exact duplicates count once.
+  In a multi-installation review, audit each active journal separately. A
+  failed journal blocks its own consolidation: quarantine it from promotion
+  counts and dispositions, while separately valid journals may still be
+  reviewed. For comparison only, match canonical record fields (including
+  originating session when present), ignoring archive disposition and archive
+  metadata. Do not equate records by issue key alone. Cross-check active
+  records against historical copies and archives: a copy or previously archived
+  incident adds no new vote. Hold ambiguous matches for provenance review;
+  do not rewrite source records or invent session IDs.
 - **Promotion gate:** promote a cluster only at ≥2 observations from ≥2
   sessions; a single anecdote is promoted only on explicit user request.
   Count distinct originating `session_id` values, not tasks, workers, dates,

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Clarify how a multi-installation feedback review handles copies, archives,
+  uncertain provenance, and invalid journals without editing them.
+- Distinguish an authorized scratch write check from measured build capacity.
+- Make the noninteractive Codex examples follow the existing stdin rule.
+
 ## 2.61.0 — 2026-11-03
 
 Owner-requested prompt audit (anthropics/skills `prompt-audit.md`). Only

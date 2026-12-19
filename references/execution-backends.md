@@ -20,6 +20,14 @@ Record only **observed** capabilities of the active host:
    where will specs, evidence and the one-writer task state survive? Inspect
    disk capacity and isolation for writes; git worktrees separate working
    directories, **not** credentials, remotes, databases, caches or deploys.
+   If a task depends on writes and the venue is uncertain, make a small
+   create/read probe in its already-authorized scratch area with the same
+   runner. A no-write test does not prove write access. A scratch success
+   proves neither task-target access (including linked Git metadata) nor
+   capacity for a heavy gate; verify the target permissions and use the
+   measured capacity preflight in [pipeline.md](pipeline.md). If blocked,
+   preserve evidence, continue unaffected work and use only a separately
+   authorized, proven isolated fallback.
 3. Which models/CLIs are authenticated and callable under the **actual** host,
    with the required tool and write restrictions? A model catalog is not proof
    of an available invocation; smoke-test a harmless task only when needed.

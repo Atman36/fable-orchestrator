@@ -80,11 +80,11 @@ with `-c 'service_tier="default"'`, or Fast with
 - Read tasks: `codex exec -m <model> -c
   'model_reasoning_effort="<model-supported-effort>"' -c
   'service_tier="default"' --sandbox read-only -c approval_policy=never -C
-  <dir> "<task>"`; capture the verdict with `--output-last-message <file>`.
+  <dir> --output-last-message <file> "<task>" </dev/null`.
 - Write tasks (only inside a task worktree): `codex exec -m <model> -c
   'model_reasoning_effort="<model-supported-effort>"' -c
   'service_tier="default"' --sandbox workspace-write -c approval_policy=never
-  -C <worktree> "<task>"` — a task that must land directly on main is never
+  -C <worktree> "<task>" </dev/null` — a task that must land directly on main is never
   routed to Codex.
 - Linked worktrees can put `.git` metadata outside the sandbox root. When
   workspace-write cannot create Git lock/index files there, do not weaken the
