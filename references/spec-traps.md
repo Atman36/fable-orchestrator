@@ -1,9 +1,9 @@
 # Spec traps — the accumulated catalog
 
-Read this file before writing any spec or verifier prompt (SKILL.md §2 points
+Read this file before writing any spec or verifier prompt (`pipeline.md` §2 points
 here). Every rule below was promoted from logged failures; consolidations
 append here so SKILL.md's always-loaded weight stays flat. The sections mirror
-SKILL.md's spec principles: secondhand claims ("Verify, don't inherit"),
+the spec principles in `pipeline.md` §2: secondhand claims ("Verify, don't inherit"),
 category enumeration ("Enumerate the category"), divided ownership, and DoD
 gates.
 
@@ -984,7 +984,7 @@ location, and current content:
   count, warm-up, stand) and runs an interleaved A/B pair — base and candidate
   on the same stand in the same window. Run-to-run spread on one stand reached
   25%; a lone over-budget number cannot be attributed to the change.
-- **Synthesis grounding (full rule; SKILL.md keeps the headline).** When the
+- **Synthesis grounding (full rule; `pipeline.md` §2 keeps the headline).** When the
   artifact is a synthesis from sources (guide, digest, summary of advice), the
   spec names the deepest available source of truth (transcript over retelling,
   original over derived corpus) and the DoD verifies claims against it verbatim:
@@ -1018,7 +1018,7 @@ location, and current content:
   require review. The head maps every binding quotation/identifier to its
   evidence; the checker cannot infer omitted claims or prove that a literal
   quote supports a decision.
-- **Visual DoD (full rule; SKILL.md keeps the headline).** A visual change's DoD
+- **Visual DoD (full rule; `pipeline.md` §2 keeps the headline).** A visual change's DoD
   compares a live headless screenshot against the design target (or pre-change
   baseline) and names the specific differences to check — spacing, color, copy,
   state — never "looks right". A Fable-class head reads dense raw screenshots

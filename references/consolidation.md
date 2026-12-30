@@ -47,18 +47,35 @@ verifier still validates the result.
   reference before adding new text. A consolidation that only appends while an
   equivalent rule already exists is incomplete. Disposition already-covered
   observations now; do not leave them pending for another wording pass.
-- **Retire with evidence:** treat model-, harness-, and tool-specific guidance
-  as versioned code, not permanent lore. When a current model or deterministic
-  mechanism may have made a rule obsolete, compare the rule against its
-  original failure artifacts plus a representative control (masked or
-  synthetic when needed), then remove it only if the same falsifiable gates
-  stay green without it — compare per-case flips, not only aggregate pass
-  counts, and run nondeterministic cases at least twice. If a documented rule
-  fails again in another session,
-  the next consolidation promotes the repeated operation into a script,
-  executable check, capability boundary, or typed state transition instead of
-  restating the prose; record an explicit limitation when no deterministic
-  enforcement is possible.
+- **Check behavioral changes before promotion:** for feedback-derived behavior
+  changes, propose a minimal bounded edit. Copy edits, explicit owner policy
+  changes and routine execution do not need this comparison. Use local masked
+  or synthetic cases: prior failures plus independent cases covering the target and
+  previously working behavior. Keep independent cases out of drafting, and use
+  fresh independent cases after tuning. Keep expected answers and private
+  evidence out of drafting. While generating answers, hide expected results
+  and private evidence as required by `references/spec-traps.md`'s evaluation
+  principle.
+
+  Freeze the checks for each case. Compare baseline and proposed revision on
+  exactly the same cases, settings and repeat counts. Run nondeterministic
+  cases at least twice. Record per-case outcomes in the existing local report. Aggregates must
+  not hide regressions or absent, unverified or inconsistent comparisons.
+
+  A new or revised behavioral rule needs a reproducible gain on an independent
+  target and no new failures. Retirement needs gates to keep passing without
+  the rule on original failure artifacts and a representative independent
+  control.
+  Equality suffices for retirement. Reject missing or mixed evidence and new
+  behavior without gain using `rejected(<reason>)` with a short reason. Consult
+  previous rejections before retrying an equivalent proposal and require
+  changed evidence.
+
+  Treat model-, harness-, and tool-specific guidance as versioned. If a rule
+  fails again in another session, the next consolidation promotes the repeated
+  operation into a script, executable check, capability boundary, or typed
+  state transition instead of restating prose. Record an explicit limitation
+  when no deterministic enforcement is possible.
 - **Count with a parser:** counts over `log.jsonl` come from a JSON parser
   (`python3 -c "..."`), never a grep for an exact `"key":"value"` string —
   JSON formatting varies across writers and a grep silently undercounts.

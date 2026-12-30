@@ -2,11 +2,18 @@
 
 ## Unreleased
 
-- Reconcile Orca/Codex/OMP guidance with version-dependent delivery, model,
-  server, configuration and context-renewal contracts; runtime support still
-  requires observed host capabilities.
+- Compare proposed behavioral rules with the current skill on independent
+  cases during feedback consolidation. Require a reproducible improvement
+  without regressions for new or revised rules. Obsolete guidance can still
+  be removed when all required checks stay green.
+- Point session startup and close to the same feedback procedure and correct
+  stale references to the pipeline's evidence and specification rules.
+- Reconcile Orca launch identity, permission overrides and notification
+  recovery, per-tab Codex servers, and OMP fresh-session configuration and
+  context renewal. Verify version-dependent behavior on the actual host.
 - Reject invalid named-file inputs across the read-only validators while
-  preserving explicit stdin use, and isolate Git fixtures and import outputs.
+  preserving explicit stdin use. Test that pipes cannot hang these checks
+  and isolate Git fixtures and import outputs.
 - Use a short launch card for the first non-trivial dispatch status, with one
   canonical definition and no additional approval or routing tier.
 - Allow already-authorized project CI and independent diff review to overlap
@@ -42,12 +49,6 @@ are dispositioned by this merge.
   consistency of supplied claims and bytes, not genuine execution, complete
   coverage, live Git state, product acceptance or release approval. The
   handoff snapshot validator retains its existing contract.
-
-- Clarify local Orca launch identity, permission overrides, notification recovery,
-  per-tab Codex visibility, OMP fresh-session configuration and successor
-  runtime rules. Keep the chosen route and existing owner/acceptance gates.
-- Reject nonregular JSON input in both read-only validators instead of
-  waiting indefinitely on a pipe; add synthetic regressions.
 
 ## 2.61.0 — 2026-11-03
 

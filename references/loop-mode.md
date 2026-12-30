@@ -26,7 +26,7 @@ A loop needs all five, or it either never stops or never learns:
    everything at once; one round = one small, reviewable diff.
 3. **The same check every round** — a fixed, falsifiable gate (exit code + diff
    + the check commands), so this round is comparable to the last and the
-   agent's self-report decides nothing (see "Done is proven" in SKILL.md).
+   agent's self-report decides nothing (see "Done is proven" in `pipeline.md` §2).
 4. **Durable one-writer loop state** — a loop-owned state file or an
    equivalent verified host state store, not both competing as authorities.
    A round reads it at start so completed work is not redone; only the

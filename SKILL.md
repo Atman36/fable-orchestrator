@@ -448,13 +448,13 @@ authorization tiers, failure/stop conditions and recovery contract.
 
 ## Feedback loop
 
-When a user correction, verifier rejection, routing escalation, spec defect,
-blocker, reusable pattern, or repeated deterministic sequence occurs, **read
-`references/feedback-loop.md`** and record it through the validated helper.
-At session close, use that reference to audit the journal and decide whether a
-consolidation is due. When it is due and authorized, also read
-`references/consolidation.md` directly before editing this skill. Raw feedback
-stays local and gitignored.
+At session start and close, follow **`references/feedback-loop.md`** for the
+local journal audit and review trigger. Use its validated helper to record
+user corrections, verifier rejections, routing escalations, spec defects,
+blockers, reusable patterns and repeated deterministic sequences as they occur.
+For an authorized consolidation, read **`references/consolidation.md`** before
+editing. It defines how to compare proposed rules with the current version.
+Raw feedback stays local and gitignored.
 
 ## Communication discipline
 
