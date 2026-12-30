@@ -50,6 +50,22 @@ are dispositioned by this merge.
   coverage, live Git state, product acceptance or release approval. The
   handoff snapshot validator retains its existing contract.
 
+## 2.62.0 — 2026-12-31
+
+Reviewed 293 local records from at least 9 sessions. Of these, 61 lack a
+session ID and contributed no independent votes. Applied 20 records from
+5 identified sessions and retained the reasons for declining the other 273
+in the local archive.
+
+- Recheck disk capacity during long stages and before large evidence writes.
+  The existing preflight now includes a runnable per-filesystem budget check.
+- Isolate synthetic settings per subprocess and test effective defaults after
+  configuration loads.
+- Verify real focus loss between tabs on neutral pages before attributing a
+  failure to the application.
+- Test whether an overlay hides a control and whether it intercepts input
+  independently.
+
 ## 2.61.0 — 2026-11-03
 
 Owner-requested prompt audit (anthropics/skills `prompt-audit.md`). Only

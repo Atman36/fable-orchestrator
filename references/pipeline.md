@@ -407,8 +407,47 @@ free space, measured peak growth, concurrent reservations, and the required
 post-run floor. Budget the whole acceptance cycle, including a failed gate,
 one repair venue and a rerun; dependency installs, image pulls, VM-disk growth
 and swap can share the same host capacity. Per-lane floors are not additive
-safety. Recheck before each heavy stage and serialize when aggregate headroom
-is insufficient or unmeasured. Unknown footprint requires a measured bounded
+safety. Recheck with the same preflight before each heavy stage, at intra-stage
+checkpoints before large artifact/evidence writes, and during long work as
+consumption changes. Remeasure on the actual affected storage each time.
+Serialize when aggregate headroom is insufficient or unmeasured. Keep the
+primary failure distinct from evidence lost to a capacity shortfall. For the
+read-only per-filesystem check below, set `CAPACITY_DIRECTORY` to an existing
+verified directory on the affected storage. Set `REMAINING_GROWTH_BYTES` to the
+remaining measured peak growth including outputs, `RESERVATION_BYTES` to
+competing reservations, and `FLOOR_BYTES` to the required post-run floor, all as
+decimal byte amounts. Required free space is their sum. Equality passes. Check
+the command's exit status before proceeding with dependent work.
+
+```sh
+python3 - "${CAPACITY_DIRECTORY:?required}" "${REMAINING_GROWTH_BYTES:?required}" "${RESERVATION_BYTES:?required}" "${FLOOR_BYTES:?required}" <<'PY'
+import pathlib
+import re
+import shutil
+import sys
+
+if len(sys.argv) != 5 or not sys.argv[1].strip() or any(
+    re.fullmatch(r"[0-9]+", value) is None for value in sys.argv[2:]
+):
+    sys.exit("invalid input")
+try:
+    required = sum(int(value) for value in sys.argv[2:])
+except ValueError:
+    sys.exit("invalid byte amount")
+try:
+    target = pathlib.Path(sys.argv[1]).resolve(strict=True)
+    if not target.is_dir():
+        sys.exit("invalid directory")
+    free = shutil.disk_usage(target).free
+except (OSError, RuntimeError, ValueError):
+    sys.exit("invalid directory")
+print(f"free={free} required={required}")
+if free < required:
+    sys.exit("capacity shortfall")
+PY
+```
+
+Unknown footprint requires a measured bounded
 probe or a proven alternate venue, never a universal guessed disk threshold.
 A lighter probe needs its own footprint, not an inherited build threshold.
 A shortfall blocks only the named resource-dependent commands: preserve

@@ -652,7 +652,11 @@ location, and current content:
   test runners can reload project dotenv files and recover real credentials.
   Read the runner's environment-loading path first, then launch from a cwd
   outside project discovery or use an explicit test configuration that
-  disables every external adapter and pins poison endpoints. Send one
+  disables every external adapter and pins poison endpoints. In runners using
+  synthetic configuration, start each check in a separate sanitized environment
+  and scope overrides to the subprocess needing them. After configuration loads,
+  have the test assert effective settings, including absence of foreign overrides
+  and preservation of defaults under test, without exposing secrets. Send one
   valid-shape request and assert zero outbound attempts. If the venue cannot
   prove real credentials stay unreachable, mark the gate unverifiable there;
   never probe by letting the project runner rediscover ambient secrets.
@@ -1052,6 +1056,16 @@ location, and current content:
   below the fold); a grid/column reorder pins the class-string→track mapping or
   asserts rendered widths — DOM-order assertions pass in jsdom while the wrong
   column gets the track.
+  - For cross-tab focus claims, first run an executable neutral two-page control
+    in the same headless engine and configuration. Prove a real transition where
+    the source loses focus with a trusted blur and the destination is focused,
+    then observe that transition in the tested flow. If the setup cannot prove
+    it, leave the claim unverified. Preserve the original test and gates. Do not
+    synthesize, emulate or force evidence.
+  - For overlays on interactive controls, independently check paint visibility
+    and have the test check hit targeting and real unforced interaction with the
+    intended target at the affected state and viewport. Geometry or hit checks
+    alone cannot prove visibility.
 - A percentage-based deletion or stop threshold cannot distinguish
   absence-driven removals (dangerous: an empty upstream response) from
   policy-driven removals (intended: a gate tightened). When such a rule fires,
