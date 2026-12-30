@@ -264,6 +264,19 @@ height maps, grid-track pinning: spec-traps § DoD gates.
 
 ### 3. Dispatch — by pointer
 
+**Launch card.** Before the first non-trivial dispatch, use the ordinary
+user-facing progress update for three short lines:
+
+- Task scope and risk, using existing autonomy tiers where relevant.
+- Why the selected minimum process fits the task contract.
+- Roles and number of workers actually about to start, with model identity
+  only when observed.
+
+This replaces that status update; it adds no status artifact, routing or
+authorization tier, mandatory recon, or approval question. Trivial/read-only
+tasks keep their existing light path. Do not claim unavailable models or
+future success; all existing capability and authorization gates remain.
+
 Choose the **verified** native, Orca, or terminal backend using
 `references/execution-backends.md` first. The envelope below is a task
 contract, not a claim that a particular `Agent` API, model pin, runner,
@@ -604,6 +617,26 @@ user/package contract into the review spec; map mandatory criteria to them or
 established repository invariants. Preserve standing axes, safety, and required
 checks. Typical-case acceptance alone does not imply exhaustive Cartesian coverage;
 identify stricter suggestions separately rather than silently making them required.
+
+**CI/review overlap.** When project CI is already required and its actual
+trigger/push and resource use are authorized and isolated, overlap it with
+independent read-only diff review of the same frozen repository and commit
+SHA. Record that SHA, the actual CI run/attempt, and the reviewer artifact in
+the existing task authority. Final acceptance requires both review and every
+required CI check to succeed on that exact SHA. Pending, failed, cancelled,
+skipped, or wrong-SHA evidence cannot satisfy the gate. A later candidate
+commit needs new matching evidence and the fresh full-delta review below.
+Review that needs CI results can complete only after those results exist.
+
+Follow `references/spec-traps.md` § DoD gates, the CI-proof-of-execution
+clause, for trigger/job/attempt details and the single intended automatic or
+authorized manual launch; never launch both. This overlap authorizes no CI
+creation/enabling, push, spending, changed required checks, or deployment.
+Keep all local, release, financial, and isolation checks, including §5's
+shared-stand locks and timing-sensitive isolation. Promise no background or
+durable run beyond verified host capabilities. If no eligible CI or safe,
+authorized overlap exists, use the existing serial/local verification path;
+this adds no CI prerequisite.
 
 The last task is a review spec over the full diff from the start commit, run
 on the exact SHA that will ship. A GO on each change is not a GO for release:

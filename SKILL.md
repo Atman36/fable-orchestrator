@@ -456,6 +456,8 @@ stays local and gitignored.
 ## Communication discipline
 
 - One short pipeline status: done / in progress / blocked-and-why.
+  Before the first non-trivial dispatch, use the launch card in
+  `references/pipeline.md` § Dispatch as that update.
 - Summarize decisions and next steps, including material evidence or risks
   the user needs; leave bulky raw reports in their artifacts.
 - Progress claims only from tool results of this session; unverified — say so.

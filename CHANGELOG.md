@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use a short launch card for the first non-trivial dispatch status, with one
+  canonical definition and no additional approval or routing tier.
+- Allow already-authorized project CI and independent diff review to overlap
+  on one frozen SHA, with joint acceptance and all existing gates preserved.
 - Define `no_work` as a persisted loop-round outcome with stable input identity
   and explicit wake conditions, preserving blocked and permission outcomes.
 - Add optional read-only proposal validation before coordinator-owned state
