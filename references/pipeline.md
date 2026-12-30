@@ -634,9 +634,11 @@ authorized manual launch; never launch both. This overlap authorizes no CI
 creation/enabling, push, spending, changed required checks, or deployment.
 Keep all local, release, financial, and isolation checks, including §5's
 shared-stand locks and timing-sensitive isolation. Promise no background or
-durable run beyond verified host capabilities. If no eligible CI or safe,
-authorized overlap exists, use the existing serial/local verification path;
-this adds no CI prerequisite.
+durable run beyond verified host capabilities. If CI is not required, keep
+the existing local/serial DoD without creating CI. Otherwise, missing eligible,
+authorized CI execution leaves the required gate pending/blocked; local checks
+cannot replace it. If only safe overlap is unavailable, serialize the existing
+required checks.
 
 The last task is a review spec over the full diff from the start commit, run
 on the exact SHA that will ship. A GO on each change is not a GO for release:
