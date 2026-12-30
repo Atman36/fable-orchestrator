@@ -483,6 +483,13 @@ run acceptance evidence bound to the active attempt. For Orca, process and
 ack the active Run's deliveries according to the **installed guide**, and
 settle/release workers only after evidence and ownership checks.
 
+Before a coordinator changes task state from a worker proposal, use the
+identity/revision/transition/artifact preconditions and decision-consumer
+contract in `references/execution-backends.md` § Optional proposal precondition
+check (or equivalent verified backend guards). Recheck the same authoritative
+revision at application; `already_applied` is inert and never substitutes for
+the report artifact or independent acceptance required above.
+
 **Interrupted-run triage** (one bounded recovery attempt, then a blocker):
 
 - Alive but awaiting a reply: use that backend's verified ask/reply or resume

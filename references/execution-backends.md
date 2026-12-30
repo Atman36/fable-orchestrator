@@ -137,3 +137,72 @@ and https://github.com/awslabs/cli-agent-orchestrator/blob/main/docusaurus/docs/
 script is sufficient for a deterministic DoD; otherwise use a separate fresh
 verifier. When independence is unavailable, report self-checks as self-checks
 and leave final acceptance pending; don't label the same worker a reviewer.
+
+## Optional proposal precondition check
+
+Use the verified backend's equivalent guards when available. For a file-backed
+run, a coordinator may use the read-only stdlib helper below against a
+normalized projection of the **existing authoritative task record** and a
+worker's proposal. The coordinator supplies the trusted state, `allowed_next`
+and receipts; a worker cannot supply its own authority or approval. The helper
+does not dispatch, apply, allocate state, or decide business acceptance.
+
+```sh
+python3 scripts/validate-proposal.py --state <state.json> --proposal <proposal.json> --artifact-root <task-root>
+```
+
+Both JSON objects require integer `schema_version: 1` (not boolean), exact
+fields below, and no duplicate object keys. Every named ID, revision and status
+is a nonempty string; unknown fields are rejected.
+
+| Object | Required fields beyond `schema_version` |
+|---|---|
+| Coordinator state | `task_id`, `attempt_id`, `owner_id`, `revision`, `status`; `allowed_next`: array of distinct nonempty status strings (may be empty); `applied_proposals`: object mapping proposal IDs to lowercase 64-character SHA-256 hashes (may be empty) |
+| Worker proposal | `proposal_id`, `task_id`, `attempt_id`, `owner_id`, `expected_revision`, `from_status`, `to_status`; `artifacts`: nonempty array of objects with exactly `path` and `sha256` |
+
+`revision` identifies the authoritative coordination-state version/content and
+changes whenever relevant status, owner/attempt, allowed transitions or
+receipts change. A code Git SHA alone cannot version mutable coordination
+state. The coordinator supplies the transition table through `allowed_next`;
+the helper invents no additional task statuses or transitions.
+
+Artifact paths are distinct canonical POSIX paths relative to the explicit
+task root; absolute paths, traversal, backslashes and escaping symlinks reject.
+Each must resolve within that root to a readable, nonempty regular file whose
+bytes match its lowercase 64-character SHA-256 digest. No artifact content is
+executed. Canonical proposal identity is SHA-256 of UTF-8 JSON produced with
+`sort_keys=True, separators=(',', ':'), ensure_ascii=True`.
+
+Validation checks envelope shape and exact task/attempt/owner identity **before
+duplicate lookup**. A new proposal also needs `expected_revision == revision`,
+`from_status == status`, and `to_status` in `allowed_next`. An existing proposal
+ID with a different canonical hash rejects; an exact receipt yields
+`already_applied`, including replay across an advanced revision within the
+same attempt and owner. A different task, attempt or owner always rejects.
+Artifacts are rechecked for both decisions; a receipt cannot excuse a missing
+completion report.
+
+On a successful check, stdout is compact JSON with `decision` (`eligible` or
+`already_applied`) and `proposal_sha256`; exit is 0. Invalid input, stale or
+mismatched proposals, disallowed transitions, or missing/changed artifacts
+exit nonzero with bounded diagnostics. Inputs and task artifacts remain
+unchanged in every branch.
+
+The **coordinator is the consumer** and must parse `decision`; exit 0 alone
+never means apply, complete a task, or release a worker:
+
+- `eligible`: the read-only preconditions passed. The head still judges the
+  proposal and required independent acceptance/authorization. Before mutation,
+  re-read and atomically guard the **same authoritative revision**, and record
+  the idempotency receipt in that same store as part of guarded settlement.
+- `already_applied`: do not apply again. Reconcile the existing result; this
+  cannot finish or release a different attempt and cannot bypass the normal
+  completion-artifact and independent acceptance gates.
+
+A passing offline snapshot check is not atomic application. Without a durable
+receipt and atomic compare, reconcile uncertain prior effects before retry;
+never claim exactly-once semantics. After a crash before a receipt, an advanced
+revision cannot self-declare applied. Lost notifications are rechecks against
+the existing authority, not permission to repeat a mutation. This helper grants
+no push, merge, production, message, spending, scope-change or self-acceptance
+authority; existing human gates and retry caps still apply.

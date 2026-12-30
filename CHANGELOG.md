@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Define `no_work` as a persisted loop-round outcome with stable input identity
+  and explicit wake conditions, preserving blocked and permission outcomes.
+- Add optional read-only proposal validation before coordinator-owned state
+  transitions, including artifact integrity and idempotent replay checks;
+  existing backends and the single authoritative state remain in control.
+- Add isolated recovery regressions for lost confirmations, duplicate and
+  stale proposals, mismatched attempts, and missing or changed artifacts.
 - Clarify how a multi-installation feedback review handles copies, archives,
   uncertain provenance, and invalid journals without editing them.
 - Distinguish an authorized scratch write check from measured build capacity.

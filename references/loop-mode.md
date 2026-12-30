@@ -39,6 +39,24 @@ A loop needs all five, or it either never stops or never learns:
    model that never tires never stops on its own, and this is the most
    expensive model to leave running.
 
+## Empty rounds (`no_work`)
+
+An empty queue or no actionable authorized work yields `no_work` for the round.
+This is a **round outcome**, never a new task-board status, retry, acceptance
+of blocked work, or waiver of a gate. Missing access or evidence, classifier
+refusals, failed checks, and unresolved decisions retain their existing
+blocked, failure, or permission semantics; do not relabel them `no_work`.
+
+In the existing loop record, retain the reason, a stable revision or content
+digest of decision-relevant inputs, the check time, and an explicit wake
+condition or bounded next check. Exclude volatile timestamps and heartbeats
+from input identity. A restart reuses that recorded result: unchanged inputs
+do not create another attempt or repeatedly invoke a model. An observed
+meaningful input/gate change or the bounded scheduled recheck may wake the
+round; a timestamp or heartbeat change alone does not. Preserve the existing
+caps, authority, checks and authorization tiers. The verified host supplies any
+schedule/wake mechanism; this skill cannot promise timers or sleep across turns.
+
 A standing loop must REMOVE decisions from the owner, not add an object to
 supervise. If its rounds produce output nobody reads or acts on, the answer is
 to delete the loop, not to tune it — ask that question at every review, and
