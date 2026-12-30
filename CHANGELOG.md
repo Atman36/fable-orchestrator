@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Reconcile Orca/Codex/OMP guidance with version-dependent delivery, model,
+  server, configuration and context-renewal contracts; runtime support still
+  requires observed host capabilities.
+- Reject invalid named-file inputs across the read-only validators while
+  preserving explicit stdin use, and isolate Git fixtures and import outputs.
 - Use a short launch card for the first non-trivial dispatch status, with one
   canonical definition and no additional approval or routing tier.
 - Allow already-authorized project CI and independent diff review to overlap
@@ -17,6 +22,32 @@
   uncertain provenance, and invalid journals without editing them.
 - Distinguish an authorized scratch write check from measured build capacity.
 - Make the noninteractive Codex examples follow the existing stdin rule.
+
+Merged the separate acceptance-evidence tool from the dot branch (originally
+labelled 2.59.0 there), preserving the newer main/feature safeguards. Hard rules
+1–5 and authorization tiers remain unchanged. On 2026-12-30 the owner explicitly
+approved preserving a selected successor head model, including Codex/Astra;
+this replaces the former OMP/Opus-only successor policy. No feedback records
+are dispositioned by this merge.
+
+- `scripts/check-acceptance.py` compares explicitly required gates with typed
+  receipts, exact candidate SHA/ref, target and suite, and hashed artifacts.
+  Component or mocked evidence cannot satisfy a declared full-E2E gate;
+  missing, skipped, stale or inconsistent evidence is not admitted.
+- Synthetic CLI tests cover identity, status, schema, artifact integrity,
+  privacy-safe diagnostics and read-only operation. The publish allowlist
+  admits only the two new script names.
+- `references/acceptance-evidence.md` documents the opt-in interface and its
+  limits, linked from final review. `EVIDENCE_CONSISTENT` establishes only
+  consistency of supplied claims and bytes, not genuine execution, complete
+  coverage, live Git state, product acceptance or release approval. The
+  handoff snapshot validator retains its existing contract.
+
+- Clarify local Orca launch identity, permission overrides, notification recovery,
+  per-tab Codex visibility, OMP fresh-session configuration and successor
+  runtime rules. Keep the chosen route and existing owner/acceptance gates.
+- Reject nonregular JSON input in both read-only validators instead of
+  waiting indefinitely on a pipe; add synthetic regressions.
 
 ## 2.61.0 — 2026-11-03
 

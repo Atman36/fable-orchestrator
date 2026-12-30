@@ -29,6 +29,7 @@ explains preflights and minimal fallback paths for native subagents, an
 | `references/execution-backends.md` | Runtime capabilities, supervised worker ownership, worktrees, recovery, bundles |
 | `references/pipeline.md` | On-demand recon → spec → dispatch → acceptance → final review |
 | `references/loop-mode.md` | Scheduled/recurring work only on a verified durable host |
+| `references/acceptance-evidence.md` | Optional exact-scope evidence receipt consistency, not a release decision |
 | `references/model-roles.md`, `references/codex.md` | Conditional model routing and Codex CLI restrictions |
 | `references/spec-traps.md` | Evidence-derived spec and DoD pitfalls |
 | `references/feedback-loop.md`, `references/consolidation.md` | Local feedback and owner-approved rule promotion |
@@ -39,6 +40,13 @@ Local `feedback/` journals and project/task artifacts are **not** part of this
 skill distribution. They stay outside public material and are excluded by
 `.gitignore`. A distribution ZIP does not provide an Orca runtime, Hermes
 skill bundle, saved task board, remote credentials or persistent agent sessions.
+
+Named inputs for the five read-only validators (acceptance, proposal,
+citations, JSON inspection and handoff) must resolve to regular files. Citation
+checking and JSON inspection retain explicit `/dev/stdin` support: the caller
+must bound that stream. Symlink policy remains helper-specific; pre-read
+regular-file checks do not make concurrent filesystem changes safe. The feedback
+journal mutation helper is outside this read-only input rule.
 
 ## License
 

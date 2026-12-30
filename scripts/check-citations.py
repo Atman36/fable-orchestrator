@@ -21,8 +21,12 @@ def reject_constant(value):
 
 
 def load_manifest(manifest_path):
+    # Explicit stdin is caller-bounded; named inputs must be regular files.
+    source = Path(manifest_path)
+    if manifest_path != "/dev/stdin" and not source.is_file():
+        raise ValueError("not a regular file")
     records = json.loads(
-        Path(manifest_path).read_text(encoding="utf-8"),
+        source.read_text(encoding="utf-8"),
         object_pairs_hook=unique_object,
         parse_constant=reject_constant,
     )

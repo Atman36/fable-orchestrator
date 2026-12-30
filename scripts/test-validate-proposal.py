@@ -276,6 +276,14 @@ class ProposalTests(unittest.TestCase):
         self.assert_rejected(self.invoke(proposal=dict(self.proposal, unexpected=True)))
         self.assert_rejected(self.invoke(state=dict(self.state, unexpected=True)))
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO unavailable")
+    def test_nonregular_json_input_is_rejected_without_waiting(self):
+        fifo = self.base / "input.fifo"
+        os.mkfifo(fifo)
+        for state, proposal in [(fifo, self.proposal_path), (self.state_path, fifo)]:
+            self.assert_rejected(self.invoke(args=["--state", str(state),
+                "--proposal", str(proposal), "--artifact-root", str(self.root)]))
+
     def test_missing_inputs_and_invalid_arguments_are_bounded(self):
         cases = [[], ["--private-marker"],
                  ["--state", str(self.base / "missing-private-marker"), "--proposal", str(self.proposal_path),

@@ -79,6 +79,38 @@ runpy.run_path(helper, run_name="__main__")
         self.assertEqual(result.stdout, b"")
         self.assertEqual(result.stderr, ERROR)
 
+    def test_named_manifest_types_are_bounded(self):
+        paths = [self.manifest_dir, self.base / "broken"]
+        paths[1].symlink_to(self.base / "absent")
+        if hasattr(os, "mkfifo"):
+            fifo = self.base / "manifest-fifo"
+            os.mkfifo(fifo)
+            paths.append(fifo)
+        for source in paths:
+            with self.subTest(source=source.name):
+                result = subprocess.run([sys.executable, str(HELPER), str(source),
+                    "--root", str(self.root)], capture_output=True, timeout=5)
+                self.assert_failure(result)
+
+    def test_regular_manifest_symlink_control(self):
+        self.manifest.write_text(json.dumps([self.record()]))
+        alias = self.base / "manifest-alias"
+        alias.symlink_to(self.manifest)
+        result = subprocess.run([sys.executable, str(HELPER), str(alias),
+            "--root", str(self.root)], capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b'{"checked":1,"files":1}\n')
+        self.assertEqual(result.stderr, b"")
+
+    @unittest.skipUnless(Path("/dev/stdin").exists(), "explicit stdin unavailable")
+    def test_finite_explicit_stdin_control(self):
+        result = subprocess.run([sys.executable, str(HELPER), "/dev/stdin",
+            "--root", str(self.root)], input=json.dumps([self.record()]).encode(),
+            capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b'{"checked":1,"files":1}\n')
+        self.assertEqual(result.stderr, b"")
+
     def test_multiple_unicode_crlf_and_literal_whitespace(self):
         (self.root / "данные.txt").write_bytes("первая\r\nΩ café\r\n".encode("utf-8"))
         result = self.run_helper([

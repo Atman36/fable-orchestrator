@@ -22,6 +22,8 @@ class Invalid(Exception):
 
 def require_dict(source: Path) -> dict:
     try:
+        if not source.is_file():
+            raise Invalid(f"{source.name} must be a regular file")
         value = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise Invalid(f"cannot read valid JSON from {source.name}: {exc}") from exc
@@ -81,13 +83,21 @@ def validate(taskdir: Path, phase: str) -> str:
         raise Invalid(f"stale Git snapshot: expected {branch}@{head}, observed {actual_branch}@{actual_sha}")
     next_file = taskdir / "NEXT-SESSION.md"
     try:
+        if not next_file.is_file():
+            raise Invalid("NEXT-SESSION.md must be a regular file")
         next_content = next_file.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
         raise Invalid(f"NEXT-SESSION.md unavailable: {exc}") from exc
     for heading in ("## Done", "## Remaining", "## Branch", "## Next command"):
         if not any(line.startswith(heading) for line in next_content.splitlines()):
             raise Invalid(f"NEXT-SESSION.md missing {heading}")
-    digest = hashlib.sha256(state_file.read_bytes()).hexdigest()
+    # Recheck before the second read; stat/open races remain outside this helper.
+    try:
+        if not state_file.is_file():
+            raise Invalid("STATE.json must be a regular file")
+        digest = hashlib.sha256(state_file.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise Invalid(f"STATE.json unavailable: {exc}") from exc
     next_digest = hashlib.sha256(next_content.encode("utf-8")).hexdigest()
     release = require_dict(taskdir / "RELEASE.json")
     if release.get("status") != "RELEASED":

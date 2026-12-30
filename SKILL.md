@@ -1,6 +1,6 @@
 ---
 name: fable-orchestrator
-description: Use when the user invokes /fable-orchestrator, asks to run a task or backlog through Fable or GPT-6.1 Sol, requests orchestrator/conveyor mode, or sets up a scheduled or recurring autonomous run (/loop, /goal).
+description: Use when the user invokes /fable-orchestrator, asks to run a task or backlog through Fable or a Codex head, requests orchestrator/conveyor mode or coordinated Orca work with Codex/OMP agents, or sets up a scheduled or recurring autonomous run (/loop, /goal).
 ---
 
 # Fable Orchestrator
@@ -334,8 +334,9 @@ chat.
 - Name the report writer in the dispatch. A write-capable worker writes the
   full report to the exact absolute `<taskdir>/reports/<agent>.md` path; a
   native read-only worker returns the complete report and the head persists
-  it verbatim there (on OMP: `cp agent://<id> <taskdir>/reports/<agent>.md`).
-  Never grant write tools merely to obtain a report.
+  it verbatim there. Use `cp agent://<id> <taskdir>/reports/<agent>.md` only
+  through a verified host export adapter; otherwise use the named report
+  writer above. Never grant write tools merely to obtain a report.
   The digest includes the report path and the evidence needed for judgment:
   material quotes, numbers, verdicts and uncertainty. Keep it scan-able;
   deciding "by pointer" without seeing the fact is forbidden.
@@ -429,10 +430,12 @@ dispatching or changing project files. Prior heads do no more project work
 after RELEASE. Launcher acceptance, a receipt or an expired timestamp is
 **not** proof that the old head stopped. Without a verified runtime ownership
 guard, hand off manually with operator confirmation; stop on any conflict.
-**Successor head runtime (owner rule, 2026-11-05):** launch a new head in
-OMP on Opus 5.5, never as a Codex agent. Example:
-`orca worktree create --name <task> --no-parent --agent omp --model anthropic/claude-opus-5-5 --prompt "<brief>" --json`.
-Codex models (Sol, Terra and others) remain workers and reviewers under that head.
+**Successor head runtime:** preserve the owner's explicit head model and
+verified runtime selection, including Codex/Astra (see
+`references/session-handoff.md`). Without an explicit selection, use the
+existing head defaults. An unavailable selected route stops the handoff;
+never silently substitute a model or change global defaults. Every route
+retains the same ownership, freshness, capability and authorization gates.
 
 ## Loop mode (recurring / scheduled runs)
 
@@ -468,10 +471,10 @@ stays local and gitignored.
   unknown and cap concurrency; on a demonstrated squeeze, prefer smaller
   batches and durable checkpoints, defer optional review passes, but never
   skip the task contract or independent verification.
-- If the head cannot compact its own context (on OMP `/compact` is the
-  owner's command), tell the owner at session start and agree the trigger:
-  they run it when asked, or approve a session-only lower threshold
-  (`references/omp.md` § Context compaction).
+- If the head lacks a verified host mechanism for compaction or context
+  renewal, tell the owner at session start and agree the trigger: they run it
+  when asked, or approve a session-only lower threshold. Follow the distinct
+  host contracts in `references/omp.md` § Context compaction.
 - The final message re-grounds a reader who saw none of the process: outcome
   first, then evidence, risks if any, and the next step; plain sentences, no
   internal labels, arrow chains, or invented shorthand from the run.

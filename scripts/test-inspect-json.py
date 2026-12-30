@@ -2,6 +2,7 @@
 """CLI contract tests for value-free JSON shape inspection; stdlib only."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,6 +14,43 @@ SECRET = "scalar-content-must-never-be-printed"
 
 
 class InspectJsonTests(unittest.TestCase):
+    def test_named_input_types_are_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = [root, root / "broken"]
+            paths[1].symlink_to(root / "absent")
+            if hasattr(os, "mkfifo"):
+                fifo = root / "input-fifo"
+                os.mkfifo(fifo)
+                paths.append(fifo)
+            for source in paths:
+                with self.subTest(source=source.name):
+                    result = subprocess.run([sys.executable, str(HELPER), str(source)],
+                        capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(result.stderr, "inspect-json: invalid input or unresolved pointer\n")
+
+    def test_regular_symlink_control(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            source.write_text("true")
+            alias = Path(directory) / "alias"
+            alias.symlink_to(source)
+            result = subprocess.run([sys.executable, str(HELPER), str(alias)],
+                capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {"pointer": "", "type": "boolean"})
+            self.assertEqual(result.stderr, "")
+
+    @unittest.skipUnless(Path("/dev/stdin").exists(), "explicit stdin unavailable")
+    def test_finite_explicit_stdin_control(self):
+        result = subprocess.run([sys.executable, str(HELPER), "/dev/stdin"],
+            input="true", capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"pointer": "", "type": "boolean"})
+        self.assertEqual(result.stderr, "")
+
     def invoke(self, raw, pointer=None, success=True):
         data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
         with tempfile.TemporaryDirectory() as directory:

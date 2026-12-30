@@ -70,6 +70,9 @@ def main():
     parser.add_argument("--pointer", default="", help="RFC6901 pointer; default root")
     args = parser.parse_args()
     try:
+        # Explicit stdin is caller-bounded; named inputs must be regular files.
+        if str(args.file) != "/dev/stdin" and not args.file.is_file():
+            raise ValueError("not a regular file")
         value = json.loads(args.file.read_text(encoding="utf-8"),
                            object_pairs_hook=object_pairs,
                            parse_constant=reject_constant, parse_float=finite_float)

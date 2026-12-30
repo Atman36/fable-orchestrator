@@ -610,6 +610,11 @@ or no-diff task: `T<n> ✅ no repo change — <verifier's one-line verdict>`.
 Never touch the spec file after dispatch: it stays the clean record of "what
 was ordered".
 
+For explicit required-gate receipt consistency before final acceptance, use the
+opt-in `scripts/check-acceptance.py` interface in `references/acceptance-evidence.md`.
+`EVIDENCE_CONSISTENT` checks supplied claims and artifact bytes only; it does not
+prove execution, complete coverage, current Git state, acceptance or permission.
+
 ### 6. Final review
 
 Before dispatch, copy exact primary acceptance lines from the deepest current

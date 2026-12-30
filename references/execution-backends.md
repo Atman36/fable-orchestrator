@@ -51,12 +51,50 @@ binary and follow the version-matched commands and recovery instructions.
 A Run does not itself start a worker; a Task is not an attempt; each Dispatch
 needs a live ownership record. Validate `worker_done` against its current
 Task+Dispatch IDs and actual report/check, not the message alone. A heartbeat,
-wait timeout, or terminal activity proves neither success nor death. Ack
-received messages only after processing them; retain/release terminals only
+wait timeout, or terminal activity proves neither success nor death. Record and
+process delivered messages in the same authoritative state. A current bound-Run
+`check` may mark mail handled automatically; peek/all do not consume it. Older
+versions may require an explicit delivery-ID acknowledgement after processing.
+Follow the installed guide, retaining
+the IDs so a repeated or lost notification cannot settle twice. Release only
 after accepted settlement and a liveness/ownership check. Never replace a
 worker on absence of a notification. Without an active Orca runtime, do not
 pretend to execute Orca orchestration via a different subagent interface.
-Official discovery: https://github.com/stablyai/orca/blob/main/skills/orchestration/SKILL.md
+Official discovery: https://orca.dev/docs/cli/skills and https://orca.dev/docs/cli/orchestration
+
+### Local Orca + Codex + OMP
+
+When the user works in Orca, prefer that verified runtime for coordination
+over a second scheduler or task board. Nested subagents remain within the
+assigned worker's existing fan-out budget.
+
+- Discover the execution host and enabled launchers with the installed
+  `orca agent installed --json` (or the exact worktree selector); record the
+  actual Git SHA. Detection or catalog presence grants no launch/model permission.
+  Confirm the selected account, effective sandbox/permission
+  flags and model/effort without exposing credentials. Orca launch defaults
+  may include bypass flags; Manual mode alone does not enforce a task's
+  read/write allowlist. Never infer isolation from a worktree or change global
+  settings to fix a launch.
+- Use the installed orchestration guide for supervised workers and
+  `orca skills get orca-cli` for direct launches/handoffs. Do not assume OMP
+  accepts the same per-worker model/effort flags as Codex. Check the actual
+  host schema and receipt; keep requested and effective model/effort/tier and
+  worker self-description separate. Requested identity is not effective routing.
+- Keep `orca_session_id`, host, worktree and Run/Task/Dispatch IDs in the
+  existing ledger. Recover an uncertain direct launch using the documented
+  `--retry-launch <operationId>`, or a chat send using
+  `--retry-request <request-id>`, only for the same original request and host
+  when supported, preserving the original operation/request ID, command and
+  directory. Otherwise inspect the existing session; do not duplicate.
+- A completed lead turn does not prove its helpers exited. Inspect actual
+  worker state and execution-host coverage (including `hostScope` if present).
+  Missing entries or stale receipts are not proof of absence. Preserve
+  existing bounded recovery and independent acceptance before release.
+
+Sources (read 2026-12-30; local runtime still authoritative):
+https://orca.dev/docs/cli/reference ; https://orca.dev/docs/cli/orchestration ;
+https://orca.dev/docs/agents/supported.
 
 **Hermes, skills and bundles.** Hermes bundles load multiple existing skills
 into one context; they do **not** by themselves spawn independent agents,
@@ -151,7 +189,9 @@ does not dispatch, apply, allocate state, or decide business acceptance.
 python3 scripts/validate-proposal.py --state <state.json> --proposal <proposal.json> --artifact-root <task-root>
 ```
 
-Both JSON objects require integer `schema_version: 1` (not boolean), exact
+Both inputs must resolve to regular files in the coordinator-controlled
+snapshot (not pipes, devices or directories). This is not a concurrent
+filesystem security boundary. Both JSON objects require integer `schema_version: 1` (not boolean), exact
 fields below, and no duplicate object keys. Every named ID, revision and status
 is a nonempty string; unknown fields are rejected.
 

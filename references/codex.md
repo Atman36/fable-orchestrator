@@ -25,8 +25,9 @@ service speed are separate decisions.
   high/xhigh for demonstrated complexity or risk.
 - `gpt-6-luna` (OMP: `openai-codex/gpt-6-luna`): clear, repeatable, high-volume
   or localized work with a narrow contract and fixed acceptance gate.
-- `gpt-6-astra`: explicit opt-in execution escalation for terminal, recovery,
-  computer use and unknown stateful environments; never mechanical work.
+- `gpt-6-astra`: explicit owner-selected head or opt-in execution escalation
+  for terminal, recovery, computer use and unknown stateful environments;
+  subject to head capability/ownership checks, never mechanical work.
 
 Use exact catalog selectors; retired models have no default or compatibility
 route. Do not infer new Luna/Terra identifiers. Capability, supported effort,
@@ -46,9 +47,12 @@ Luna Standard (`gpt-6-luna`), or to the existing Claude fallback when Luna is
 unsuitable or unavailable.
 
 Use only effort levels supported by the selected live route, and pin one on
-every call. `ultra` is a multi-agent execution mode, not a
-reasoning level; never auto-route it. It requires an explicit user request
-and a separate orchestration decision.
+every call. Installed Orca/Codex versions may expose `ultra` as a reasoning
+effort when Codex supports it; other surfaces may use that label for a
+multi-agent mode. Verify the installed capability and meaning. Never auto-route
+it: retain the existing effort defaults and require an explicit user request;
+an orchestration mode also requires a separate orchestration decision.
+Source: https://orca.dev/docs/cli/orchestration .
 
 `medium` is the default and minimum for normal work. Use `low` only when
 latency is the point and the task requires no inference or engineering
@@ -65,6 +69,21 @@ consumes credits at a multiple of Standard (check the current rate). Use it
 only for an explicit latency reason with acceptable credit cost. Pin Standard
 with `-c 'service_tier="default"'`, or Fast with
 `-c 'service_tier="fast"'`.
+
+## Codex inside Orca
+
+Check the actual account, effective command and argument overrides for the
+selected workspace. With Codex 0.157+ and the relevant Orca setting enabled,
+new or reopened tabs use separate background servers; existing tabs retain
+their previous server behavior until reopened. Generic account, desktop/IDE or
+`codex agents` listings do not prove coverage of these sessions. Inspect the
+owning server/host and coverage before claiming a worker stopped. History
+sharing, account homes and configuration mirroring are separate settings.
+Account or sandbox changes need authorization. An Orca UI handoff starts a
+fresh session with bounded context; it is not resume and leaves the predecessor
+running. Retain ownership and ACK rules; never move work to
+another account to evade a refusal or exhausted quota.
+Source (read 2026-12-30): https://orca.dev/docs/agents/codex .
 
 ## Invocation
 

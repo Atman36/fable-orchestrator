@@ -97,24 +97,34 @@ For local files use `shasum -a 256 STATE.json` on macOS or Python hashlib.
 A shipped `scripts/handoff-validate.py` checks JSON cross-references,
 STATE and NEXT-SESSION checksums and current Git branch/HEAD; run it with `--phase release` before
 publishing the handoff and `--phase ack` after writing ACK. **A passing
-validation checks a snapshot, not worker liveness or exclusivity**.
+validation checks a snapshot, not worker liveness or exclusivity**. Named
+STATE, RELEASE, ACK and NEXT-SESSION inputs must resolve to regular files;
+symlinks to regular files remain supported. These pre-read checks do not defend
+against concurrent filesystem changes between stat and open.
 
-## Launching the successor head (owner rule, 2026-11-05)
+## Launching the successor head
 
-Start the new head in **OMP on Opus 5.5**, not as a Codex agent. A Codex head
-is a routing error even when Sol is the Codex-native default.
+Preserve the explicitly owner-selected head model and its supported runtime,
+including Codex/Astra when chosen. Without a selection, use the current native
+routing defaults; the OMP/Opus 5.5 profile remains a supported default profile.
+Every route retains capability, fresh-context and RELEASE/CLAIM/ACK checks and
+exclusive ownership. A selected model name does not establish runtime support.
 
-```sh
-orca worktree create --name <task> --no-parent --agent omp \
-  --model anthropic/claude-opus-5-5 \
-  --prompt "Read and follow <taskdir>/specs/<NEXT-HEAD-PROMPT>.md exactly" --json
-```
+Use the installed Orca guide and actual launcher/profile evidence. Current
+Orca override documentation does not establish OMP `--model`/`--effort` launch
+support; do not copy Codex override flags onto OMP. Verify installed help,
+effective profile/one-run overlay and launch receipts before relying on that
+route. Keep requested and effective model/effort/tier and self-description
+separate; if the exact selected model cannot be delivered, stop without ambient
+routing or fallback. A rejected or uncertain pin requires checking whether a
+worker actually started before retrying with the original operation/request ID.
 
-Use `orca agent launch --agent omp --model anthropic/claude-opus-5-5 ...` for an
-existing worktree. The handoff counts as done only when the receipt shows
-agent type `omp`, the requested model, and a delivered prompt
-(`journaled`/`handed-to-terminal`). If OMP or Opus 5.5 is unavailable, stop and
-report it. Never fall back to a Codex head.
+Check intended runtime, effective model, freshness and prompt delivery. A launch
+receipt is not CLAIM or ACK. Orca UI handoff starts a fresh bounded-context
+session; it is not resume and does not stop the predecessor. No successor may
+write until ownership is confirmed through the protocol above.
+Sources: https://orca.dev/docs/cli/orchestration ;
+https://orca.dev/docs/agents/codex ; https://omp.sh/docs/settings .
 
 ## Implementing enforced ownership (separate runtime work)
 

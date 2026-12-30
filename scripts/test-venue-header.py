@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """CLI contract tests for measured venue headers; stdlib only."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HELPER = Path(__file__).with_name("venue-header.py")
 
@@ -14,6 +16,18 @@ class VenueHeaderTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.base = Path(self.directory.name)
+        empty = self.base / "empty-git"
+        empty.mkdir()
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_SYSTEM=os.devnull,
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_COUNT="4",
+                   GIT_CONFIG_KEY_0="core.hooksPath", GIT_CONFIG_VALUE_0=str(empty),
+                   GIT_CONFIG_KEY_1="init.templateDir", GIT_CONFIG_VALUE_1=str(empty),
+                   GIT_CONFIG_KEY_2="commit.gpgSign", GIT_CONFIG_VALUE_2="false",
+                   GIT_CONFIG_KEY_3="tag.gpgSign", GIT_CONFIG_VALUE_3="false")
+        isolated = patch.dict(os.environ, env, clear=True)
+        isolated.start()
+        self.addCleanup(isolated.stop)
         self.root = self.base / "repo"
         self.root.mkdir()
         self.git("init")

@@ -41,6 +41,8 @@ def reject_constant(value):
 
 def read_json(path, label):
     try:
+        if not path.is_file():
+            raise Invalid("JSON input must be a regular file")
         return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object,
                           parse_constant=reject_constant)
     except (OSError, UnicodeError, ValueError, RecursionError):

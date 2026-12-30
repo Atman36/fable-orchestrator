@@ -7,6 +7,27 @@ Use features within the task's authorized provider, model and budget; this
 reference alone authorizes no configuration change, installation or external
 data transfer.
 
+## OMP inside Orca
+
+Use the installed launcher and check effective OMP configuration for the
+selected terminal. `--config` is a layered one-run overlay, not a pristine
+profile: environment/CLI layers may win and startup requires an existing YAML
+mapping. `-p` means print-and-exit, not freshness. Check `autoResume`,
+`--continue`/`--resume`/`--restore` and actual launcher/session evidence before
+calling a review fresh. Where the fresh-session launcher uses
+`ORCA_OMP_FRESH_CONFIG`, verify it names a readable file before using the
+documented `omp --config` path. If missing, stop and inspect the current
+launcher; reopen a terminal only along the authorized recovery path. Do not
+fall back to an ambient profile or resume an old transcript for independent
+review. Structured chat may use different settings; verify the actual surface,
+model, hooks, context freshness and quota without reading provider credentials
+or altering global configuration.
+Sources: https://omp.sh/docs/settings ; https://omp.sh/docs/cli ;
+https://omp.sh/docs/sessions . Historical Windows/WSL report
+https://github.com/stablyai/orca/issues/22013 was closed as resolved by the new
+in-distro WSL-host bridge; it neither establishes a current universal defect
+nor requires that environment variable on every host.
+
 ## Advisor during execution
 
 Use an advisor selectively for long or risky work where early feedback can
@@ -48,9 +69,11 @@ stop dependent work on failure. Hooks preserve the task's approval boundaries.
 
 Read the active task schema before selecting a route: hosts differ on whether
 ordinary agents accept a per-call `model`. Where supported, use an exact
-approved pin only when it does not conflict with that agent's
-`task.agentModelOverrides` entry. A rejected pin starts no worker; stop that
-dispatch and report the conflict, never silently substitute a configured model.
+approved pin only when supported by that agent's effective
+`task.agentModelOverrides` configuration. Public override precedence docs do
+not establish every per-call conflict/rejection behavior. A rejected or
+uncertain pin stops acceptance: inspect whether a worker actually started
+before retrying; never silently substitute a configured model.
 Check each agent type separately, including `security-reviewer`; a task or
 reviewer override says nothing about another specialist's route.
 
@@ -83,22 +106,29 @@ stated uncertainty. Do not change settings or buy a faster tier to diagnose it.
 ## Persisting read-only reports
 
 A reviewer or scout without write tools returns its report as final output.
-Persist it verbatim with `cp agent://<id> <taskdir>/reports/<agent>.md` in
-the shell (internal URLs resolve as paths there), then confirm the file
-exists and is non-empty before releasing the agent. Do not grant write tools
-for this.
+The named report writer persists it verbatim and confirms the file exists and
+is nonempty before releasing the agent. `agent://` copying is conditional on
+a verified host adapter; public OMP docs do not establish normal-shell `cp`
+support. Without that adapter, use the existing head/designated-writer fallback
+and preserve the returned bytes. Do not grant the reviewer write tools for this.
 
 ## Context compaction
 
-The head cannot compact its own context. `/compact [focus]` is a host command
-the owner types; automatic compaction fires at the configured threshold
-(`compaction.thresholdPercent` or `thresholdTokens`; reserve-based by default).
+Manual `/compact [focus]` is an owner command; automatic compaction uses the
+configured threshold/reserve rules. OMP also documents experimental
+`new_context`, off by default, for a fresh window after a turn. Use self-renewal
+only through a verified enabled host mechanism; it is distinct from the owner's
+manual command and is not a universal capability of an OMP head.
 Tell the owner at session start, before it becomes urgent: either they run
 `/compact` when the head asks, or they approve a session-only lower threshold
 (e.g. 40%) so the head compacts early. Rewrite `NEXT-SESSION.md` before any
-compaction. Live subagents kept running and delivering results across an
-in-session compaction; prefer it over a relay to a new head while
-write-capable workers are live, since a relay must drain them first.
+compaction or renewal and retain a bounded handoff and ownership check. Do not
+assume workers survive a context change; inspect their actual state. A relay
+to a new head must drain write-capable workers under the handoff protocol.
+
+Routing/context sources (reviewed 2026-12-30; installed host remains authority):
+https://omp.sh/docs/subagent-authoring ; https://omp.sh/docs/subagents ;
+https://omp.sh/docs/context ; https://omp.sh/docs/tools .
 
 Sources (checked 2026-10-23; installed-docs sections 2026-10-28):
 - https://omp.sh/docs/advisor
