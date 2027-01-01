@@ -280,6 +280,11 @@ future success; all existing capability and authorization gates remain.
 Choose the **verified** native, Orca, or terminal backend using
 `references/execution-backends.md` first. For Orca, read `references/orca.md`:
 the installed guide controls lifecycle, follow-ups, waiting and auto-close.
+Select the producer contract before constructing a prompt: Orca workers and
+readers receive the native brief/header/check identity from `references/orca.md`,
+not the generic Git executor envelope below. That envelope and its Git-only
+producer commands apply to other Git-backed runners. General scope, safety
+and independent acceptance requirements remain binding on every backend.
 The envelope below supplies scope and evidence requirements, not permission
 to replace Orca commands with terminal polling or manual release.
 It is not a claim that a particular `Agent` API, model pin, runner,

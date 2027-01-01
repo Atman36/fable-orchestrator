@@ -32,8 +32,12 @@ root, branch, starting commit and owned diff.
 
 For a plain folder, freeze its absolute workspace path and the complete
 authorized task-input population before first dispatch: names, content hashes
-and explicit absent-path markers for intended new outputs. Supply this baseline
-to the worker and report receiver. A shell-less reader echoes it as supplied,
+and explicit absent-path markers for intended new outputs. Retain readable
+authorized before-content or immutable readable references pinned by those
+hashes for every file that may change. Use a copy only when no reliable
+immutable reference exists; hash-only records cannot support content-delta
+review. Keep these task artifacts outside the skill distribution.
+Supply this baseline to the worker and report receiver. A shell-less reader echoes it as supplied,
 not independently measured. Validate the report's workspace and input baseline;
 reject missing or mismatched identity, not the absence of a Git HEAD.
 After changes, record a fresh snapshot and compare the full task-owned
@@ -44,8 +48,11 @@ Use this contract instead of generic Git-only provenance prerequisites on
 the Orca folder path, including the coordinator's start-commit record and
 report-rejection rules. It never replaces an explicitly required Git operation,
 Git-backed CI or release gate: without the real required repository/evidence,
-that action stays blocked. Permissions, ownership and independent acceptance
-remain unchanged.
+that action stays blocked. Before promising folder dispatch, also check
+mandatory edition/project validators for a verified folder-capable path.
+A required Git-only spec validator without such a path blocks that dispatch;
+do not disable it, invent a revision or count UNVERIFIED evidence as proof.
+Permissions, ownership and independent acceptance remain unchanged.
 
 ## 2. Plan by deliverable and resources
 
@@ -87,6 +94,16 @@ model and effort; otherwise retain launch defaults. The skill's model table
 and a quoted coordinator example do not authorize `--model`/`--effort`
 overrides. Verify an explicitly requested route through the installed model
 catalog before dispatch; report unavailability instead of substituting it.
+
+Build the Orca dispatch brief here, not from the generic Git executor envelope.
+For a Git venue, require the worker to measure the actual root/HEAD before
+editing and stop on mismatch; checks bind that commit plus the owned diff.
+For a folder, require verification of the supplied workspace/input population
+before editing and bind reports/check receipts to its baseline and final
+snapshots, including the readable before-content needed for delta review.
+Shell-less readers receive the selected identity marked supplied, not measured.
+Every check receipt includes that candidate identity, command, observed result
+and exit status. Authorized owned commits still need post-commit verification.
 
 Give each worker: goal and why, exact venue/base, editable paths and exclusions,
 dependencies, resource reservations, acceptance commands/scenarios, report path
