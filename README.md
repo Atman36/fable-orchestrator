@@ -27,6 +27,7 @@ explains preflights and minimal fallback paths for native subagents, an
 |---|---|
 | `SKILL.md` | Always-loaded operating contract: hard rules, autonomy, routing and handoff |
 | `references/execution-backends.md` | Runtime capabilities, supervised worker ownership, worktrees, recovery, bundles |
+| `references/orca.md` | Native Orca scheduling, receipt-bound continuation, settlement, acceptance and auto-close |
 | `references/pipeline.md` | On-demand recon → spec → dispatch → acceptance → final review |
 | `references/loop-mode.md` | Scheduled/recurring work only on a verified durable host |
 | `references/acceptance-evidence.md` | Optional exact-scope evidence receipt consistency, not a release decision |

@@ -65,8 +65,12 @@ human decision boundary instead of declaring completion.
   **read `references/loop-mode.md` in this skill's directory FIRST**; these
   commands are examples, not assumed platform features.
 
-You decide the shape of the work. Skipping a stage is fine when you can say
-why; skipping verification never is. When you have enough information to act,
+You decide the shape of the work. Treat an independently deliverable and
+verifiable outcome as the task: keep its implementation, focused checks and
+necessary documentation together. Corrections continue that task; independent
+or blind verification gets a fresh context. Do not create a session for each
+command or file. Skipping a stage is fine when you can say why; skipping
+verification never is. When you have enough information to act,
 act — do not re-derive settled facts or survey options you will not pursue.
 When the task is to test or evaluate a tool, run it in its own native mode and
 observe — manual supervision that hides the behavior under test defeats the
@@ -75,6 +79,10 @@ goal.
 ### Runtime gate (before dispatch)
 
 **Read `references/execution-backends.md` before choosing a worker backend.**
+For Orca execution, also read `references/orca.md` and load the installed
+`orca-cli` and `orchestration` guides before dispatch or recovery. Their
+version-matched lifecycle takes precedence over this skill's generic runner
+mechanics; authorization, scope and independent acceptance remain unchanged.
 Inventory the *actual* host tools, permissions, callable models, durable
 artifacts and lifecycle hooks; a skill, shell, worktree, slash command or
 published guide is not evidence that the current platform exposes it.
@@ -109,7 +117,8 @@ inheritance per spawn where its API allows, and fork only as a deliberate
 experiment, never for verification (`references/execution-backends.md`).
 
 Use deterministic orchestration where the flow is known: chain tasks through
-PLAN.md statuses, run independent file-disjoint work in parallel, and use an
+the authoritative backend (PLAN.md for file-backed runs), run independent
+file-disjoint work in parallel, and use an
 evaluator/verifier loop only against a fixed falsifiable check. Use
 model-led planning only for the open-ended part: discovering options,
 clarifying the goal, or finding the next bounded subtask. Mix the two
@@ -274,6 +283,12 @@ Communication discipline wins — escalate only after a failed verification.
 A project's `AGENTS.md` or `CLAUDE.md` may override this table (ban a model,
 add a routing rule); project rules win.
 
+The table is a portable routing default, not authority to override an Orca
+agent's configured model or effort. On Orca, follow `references/orca.md`:
+preserve explicit owner settings, otherwise use the installed guide's agent
+selection and launch defaults. Do not copy model names from examples or
+silently substitute a requested route.
+
 Read `references/model-roles.md` before routing off the table above. **Before
 ANY `codex exec` call, read both
 `references/model-roles.md` and
@@ -368,9 +383,12 @@ chat.
 - An external or programmatic agent step treats its required artifact file as
   a hard completion gate (failure unless the file exists, checked per step, no
   out-of-repo paths) — such agents can exit 0 without writing anything.
-- Before releasing any worker, confirm the exact required artifact exists and
-  is readable, whether written by the worker or persisted by the head from its
-  complete final. A digest or alternative document does not satisfy this gate.
+- Before accepting any worker's delivery, confirm the exact required artifact
+  exists and is readable, whether written by the worker or persisted by the
+  head from its complete final. A digest or alternative document does not
+  satisfy this gate. Orca may auto-close a settled worker before acceptance;
+  closure is not acceptance, and the owned Dispatch remains the follow-up
+  address. Do not keep a worker open solely to wait for review.
 - Persist confirmed evidence through the named report writer as soon as it
   exists, before optional scans or formatting. If report delivery stalls, give
   one bounded artifact deadline, then interrupt or resume once. Do not serially
@@ -385,9 +403,10 @@ chat.
 - Label every dispatch — the host's description field **if supported** and
   report filename — as `<role or model> + <task id> + <short subject>` (e.g. `Executor T4 P1.2
   snapshot`, `reports/executor-T4.md`) so the user can follow the pipeline
-  live. A rework or retry is a new attempt with its own report
-  (`reports/executor-T4-a2.md`): no attempt overwrites another's evidence, and
-  review rounds are counted from these files.
+  live. Give each rework round its own report (`reports/executor-T4-a2.md`);
+  retain earlier evidence. On Orca, use `send` for an owned worker's correction
+  and record the actual Task/Dispatch returned by its receipt. A new report
+  round does not itself require a new worker or imply a new Dispatch.
 - Session-scratchpad spec/board files can be wiped between turn pauses —
   before a resume or dispatch, confirm the spec file still exists (inline it
   into the prompt if it vanished), and reuse ONE spec directory verbatim
@@ -400,13 +419,12 @@ review diffs from it.
 
 Session-start recon also checks for a CONCURRENT writer, not only a dirty tree:
 one `git status` is a point-in-time measurement that goes stale within minutes.
-Check other live write-capable agent processes and mtimes on tracked sources,
-between dispatches. A live foreign writer in the same checkout halts dispatch
-and goes to the user as one narrow question — never something to route around:
-the other side runs `git stash push` and `git checkout --` on files you share.
-Ask it early: the answer re-syncs stale MISSION context as often as it divides
-files (one such question surfaced a full scope pivot before three dispatches
-went into the other session's files). To measure what it has already landed,
+Check live worker/agent ownership and relevant file mtimes between dispatches.
+An unknown or overlapping writer blocks the affected slice until ownership is
+resolved; continue independent work with explicit resource boundaries. A shared
+directory is not proof of conflict or isolation. Serialize Git mutations,
+shared builds and services; do not stash, restore or publish another task's
+work. On Orca, use the preflight and scheduling rules in `references/orca.md`. To measure what it has already landed,
 list the RANGE `git log <base>..HEAD`, never a fixed `-N` window — a `-3` hid
 the fourth-commit-back implementation of the very task about to be re-specced.
 

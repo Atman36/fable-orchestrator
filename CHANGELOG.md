@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Align Orca coordination with the installed version-matched guides: continue
+  owned workers through `send`, separate Task settlement from acceptance, and
+  let native auto-close run without manual retention for review.
+- Schedule disjoint edits in parallel with exclusive shared-check stages,
+  task-owned diff attribution and one Git integration owner.
+- Keep native Orca task state authoritative instead of mirroring PLAN status;
+  preserve owner model/workspace settings and require explicit Board setup.
 - Compare proposed behavioral rules with the current skill on independent
   cases during feedback consolidation. Require a reproducible improvement
   without regressions for new or revised rules. Obsolete guidance can still

@@ -44,22 +44,24 @@ Select one backend, not a stack of backends:
 | Orca runtime confirmed | Use the **installed CLI's** version-matched orchestration guide for Run → Task → Dispatch, `worker_done`, ask/reply, receipts and cleanup | Orca enabled, remote placement, event delivery, auto worktree isolation |
 | Existing terminal multiplexer/runner confirmed | Spawn through its checked interface; persist task IDs, process state, report and exit/test receipts; the head owns the task board | A pane or tmux session being an agent lifecycle or proof of completion |
 
-**Orca option.** First confirm the exact executable and that its runtime works
-(e.g. `orca status --json` where that binary exposes it); check whether
-orchestration is enabled. Load `orca skills get orchestration` with that SAME
-binary and follow the version-matched commands and recovery instructions.
-A Run does not itself start a worker; a Task is not an attempt; each Dispatch
-needs a live ownership record. Validate `worker_done` against its current
-Task+Dispatch IDs and actual report/check, not the message alone. A heartbeat,
-wait timeout, or terminal activity proves neither success nor death. Record and
-process delivered messages in the same authoritative state. A current bound-Run
-`check` may mark mail handled automatically; peek/all do not consume it. Older
-versions may require an explicit delivery-ID acknowledgement after processing.
-Follow the installed guide, retaining
-the IDs so a repeated or lost notification cannot settle twice. Release only
-after accepted settlement and a liveness/ownership check. Never replace a
-worker on absence of a notification. Without an active Orca runtime, do not
-pretend to execute Orca orchestration via a different subagent interface.
+**Orca option.** Read [orca.md](orca.md), resolve the exact executable through
+the installed `orca-cli` skill, and confirm its runtime works. Load that same
+binary's version-matched `orca-cli` and `orchestration` guides. They govern
+start, follow-up, delivery and automatic cleanup; this reference's generic
+retry/wait/release mechanics do not override them.
+A Run does not itself start a worker; a Task is not an attempt. Bind receipts
+to the actual Run/Task/Dispatch and owning coordinator. Authenticate
+`worker_done` by active runtime IDs and dispatched pane/assignee identity,
+then record its settlement even without a report. Require the report and
+check evidence separately for acceptance; Task settlement is not acceptance.
+Workers normally close automatically; follow receipt `next` instructions and
+use `send` to continue your own finished worker rather than keeping it open
+for review. Process delivered messages in the same authoritative state,
+retaining their IDs so duplicate or lost notifications cannot settle twice;
+follow the installed guide's delivery handling rather than assuming an ack.
+A heartbeat, timeout or missing notification proves neither success nor death.
+Without an active Orca runtime, report the limitation; do not silently
+substitute a different subagent interface.
 Official discovery: https://orca.dev/docs/cli/skills and https://orca.dev/docs/cli/orchestration
 
 ### Local Orca + Codex + OMP
@@ -90,7 +92,8 @@ assigned worker's existing fan-out budget.
 - A completed lead turn does not prove its helpers exited. Inspect actual
   worker state and execution-host coverage (including `hostScope` if present).
   Missing entries or stale receipts are not proof of absence. Preserve
-  existing bounded recovery and independent acceptance before release.
+  bounded ownership recovery and separate independent acceptance; neither
+  acceptance nor a missing report is a condition for native auto-close.
 
 Sources (read 2026-12-30; local runtime still authoritative):
 https://orca.dev/docs/cli/reference ; https://orca.dev/docs/cli/orchestration ;
@@ -123,10 +126,15 @@ and https://github.com/awslabs/cli-agent-orchestrator/blob/main/docusaurus/docs/
   escalation gates. Include only the needed source/contracts; there is no
   universal 10 KB limit. Reference the exact spec path if the worker can read
   it, otherwise provide its bounded contents securely.
-- Default to **serial** execution. Parallelize only independent task groups
-  with confirmed filesystem isolation, no shared writeable contract/runtime,
-  headroom, and an integration order. Limit fan-out by verified throughput,
-  not social-media agent counts. A git worktree is not a security sandbox.
+- Start compatible independent task groups in parallel within observed
+  headroom and the user's explicit order. Serialize dependencies, overlapping
+  writes, shared mutable contracts, Git mutations, build outputs and runtimes.
+  A shared checkout permits parallel disjoint edits with explicit ownership;
+  check stages need separate resources or exclusive shared reservations.
+  Pause input writers before a shared check and bind it to the stable candidate.
+  Otherwise serialize conflicting stages or use authorized isolation.
+  Worktree policy follows the owner and installed backend guide. Limit fan-out
+  by observed capacity, not social-media counts; a worktree is not a sandbox.
 - Concurrent heads, executors, and every sub-worker they spawn share the
   provider's rate limit; count them all against the fan-out cap. Executor
   dispatches forbid sub-agents unless the spec grants a fan-out budget. A
