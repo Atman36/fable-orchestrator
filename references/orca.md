@@ -20,13 +20,32 @@ Before each dispatch round, inspect active workers, relevant agents and the
 one authoritative task state. Bind them to the actual host and workspace.
 For a Git-backed workspace, also record the root, branch, HEAD and
 `git status --short`; preserve unrelated staged, unstaged and untracked work.
-For a plain folder, record its absolute workspace path and owned inputs;
-Git metadata is not applicable and its absence does not block dispatch.
-Use that path/input identity in generic worker/report headers instead of
-Git-only root/branch/SHA commands; do not invent Git provenance for a folder.
 Unknown liveness is not a stopped worker. Resolve overlapping or unknown
 writers before starting the affected slice; continue demonstrably independent
 work. Do not inspect unrelated Items or conversations.
+
+### Workspace identity
+
+Apply one identity contract to coordinator startup, worker/reader headers,
+result validation and full-delta final review. Git-backed work keeps its real
+root, branch, starting commit and owned diff.
+
+For a plain folder, freeze its absolute workspace path and the complete
+authorized task-input population before first dispatch: names, content hashes
+and explicit absent-path markers for intended new outputs. Supply this baseline
+to the worker and report receiver. A shell-less reader echoes it as supplied,
+not independently measured. Validate the report's workspace and input baseline;
+reject missing or mismatched identity, not the absence of a Git HEAD.
+After changes, record a fresh snapshot and compare the full task-owned
+population against the baseline for final review and check attribution.
+Do not run Git-only header helpers or invent commits from content hashes.
+
+Use this contract instead of generic Git-only provenance prerequisites on
+the Orca folder path, including the coordinator's start-commit record and
+report-rejection rules. It never replaces an explicitly required Git operation,
+Git-backed CI or release gate: without the real required repository/evidence,
+that action stays blocked. Permissions, ownership and independent acceptance
+remain unchanged.
 
 ## 2. Plan by deliverable and resources
 

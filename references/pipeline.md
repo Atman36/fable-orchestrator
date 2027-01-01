@@ -351,17 +351,19 @@ never a reconstructed or reformatted summary — and split test counts into
 (a) diff-touched files and (b) swept-but-unchanged files, reported separately.
 ```
 
-The venue header binds scouts and verifiers too. Reject any report whose
-echoed root/HEAD is missing or differs from the dispatched venue — three
-sessions acted on reads of a stale sibling worktree or the session's default
-cwd. A reader without shell cannot measure: it receives the head's measured
+The venue header binds scouts and verifiers too. For a Git-backed task, reject
+a report whose echoed root/HEAD is missing or differs from the dispatched
+venue. For an Orca plain folder, validate the dispatched workspace/input
+baseline instead, as defined by `references/orca.md` § Workspace identity:
+missing or mismatched folder identity fails, but no Git HEAD is required.
+A Git-backed reader without shell cannot measure: it receives the head's measured
 root and HEAD, echoes them marked "supplied, not measured", and reads
 repository sources only by absolute path under that root, or
 `git show <sha>:<path>`, plus the task and evidence directories its dispatch
 names. Never ask a shell-less reader for command output (line or match counts,
 `wc`, HEAD, test runs): route it to a shell-holding worker or measure it as
 head bookkeeping.
-Generate both venue-header forms with `scripts/venue-header.py --role reader`
+For Git-backed venues, generate both forms with `scripts/venue-header.py --role reader`
 or `--role executor` instead of writing them by hand: the reader form carries
 the measured values and asks for no command, and the helper refuses a root that
 is not the repository top level. (Hand-written headers asked shell-less
@@ -714,8 +716,12 @@ authorized CI execution leaves the required gate pending/blocked; local checks
 cannot replace it. If only safe overlap is unavailable, serialize the existing
 required checks.
 
-The last task is a review spec over the full diff from the start commit, run
-on the exact SHA that will ship. A GO on each change is not a GO for release:
+For an Orca plain-folder delivery, final review compares the complete task-owned
+population against the frozen input baseline and final snapshot using
+`references/orca.md` § Workspace identity. This is not a substitute for any
+explicitly required Git/CI gate.
+For Git-backed work, the last task is a review spec over the full diff from
+the start commit, run on the exact SHA that will ship. A GO on each change is not a GO for release:
 per-change and delta-closure reviews were GO three times on code that a fresh
 full-delta review on the final SHA then rejected. Any commit after that review
 invalidates it — re-review the new SHA before release. Use

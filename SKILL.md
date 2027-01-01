@@ -415,9 +415,11 @@ chat.
   across every dispatch, copied from the first Write result rather than
   retyped.
 
-Before the first dispatch, record the start commit (`git rev-parse HEAD`) in
-the one authoritative task state (PLAN.md for a file-backed run). The final
-review diffs from it.
+Before the first dispatch, record the task baseline in the one authoritative
+state (PLAN.md for a file-backed run). For Git-backed work, record the start
+commit (`git rev-parse HEAD`); final review diffs from it. For an Orca plain
+folder, use the workspace/input snapshot contract in `references/orca.md`
+for coordinator state, worker reports and final review; no Git HEAD is required.
 
 Session-start recon also checks for a CONCURRENT writer, not only a dirty tree:
 one `git status` is a point-in-time measurement that goes stale within minutes.
