@@ -388,7 +388,9 @@ chat.
   head from its complete final. A digest or alternative document does not
   satisfy this gate. Orca may auto-close a settled worker before acceptance;
   closure is not acceptance, and the owned Dispatch remains the follow-up
-  address. Do not keep a worker open solely to wait for review.
+  address. Do not keep an Orca worker open solely to wait for review.
+  For coordinator-controlled manual release on other backends, persist and
+  confirm the required readable artifact before releasing the worker.
 - Persist confirmed evidence through the named report writer as soon as it
   exists, before optional scans or formatting. If report delivery stalls, give
   one bounded artifact deadline, then interrupt or resume once. Do not serially

@@ -16,9 +16,14 @@ Pin local execution with `--environment local` on starts and Run/task/worker
 inventory commands when the installed guide supports it. Remote placement
 requires the guide's placement reference and the authorized target.
 
-Before each dispatch round, inspect active workers, relevant agents, the one
-authoritative task state and `git status --short`. Bind this to the actual
-root, branch and HEAD; preserve unrelated staged, unstaged and untracked work.
+Before each dispatch round, inspect active workers, relevant agents and the
+one authoritative task state. Bind them to the actual host and workspace.
+For a Git-backed workspace, also record the root, branch, HEAD and
+`git status --short`; preserve unrelated staged, unstaged and untracked work.
+For a plain folder, record its absolute workspace path and owned inputs;
+Git metadata is not applicable and its absence does not block dispatch.
+Use that path/input identity in generic worker/report headers instead of
+Git-only root/branch/SHA commands; do not invent Git provenance for a folder.
 Unknown liveness is not a stopped worker. Resolve overlapping or unknown
 writers before starting the affected slice; continue demonstrably independent
 work. Do not inspect unrelated Items or conversations.
@@ -109,10 +114,13 @@ stopped until the user asks to resume it.
 
 ## 5. Settle, verify, report
 
-Authenticate `worker_done` using the owning Run, active Task and Dispatch,
-and the runtime's dispatched pane or assignee identity. Reject stale or
-mismatched attribution. Record a valid settlement even when a failed worker
-could not create a report or the head has not yet persisted a read-only final.
+Authenticate `worker_done` against the recorded owned Run/Task/Dispatch
+and the runtime's dispatched pane or assignee identity for that event. A
+delayed result may arrive after settlement and auto-close; the worker need
+not remain live. Deduplicate receipts. Reject mismatches or attribution to a
+superseding attempt, without dropping a genuine recorded earlier outcome.
+Record a valid settlement even when a failed worker could not create a report
+or the head has not yet persisted a read-only final.
 Report availability is a separate acceptance gate, not signal authentication.
 Task success means the requested work was performed: a completed diagnostic
 that found failures can succeed as a Task while its findings block acceptance.

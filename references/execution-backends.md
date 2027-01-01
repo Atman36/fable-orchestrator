@@ -51,8 +51,11 @@ start, follow-up, delivery and automatic cleanup; this reference's generic
 retry/wait/release mechanics do not override them.
 A Run does not itself start a worker; a Task is not an attempt. Bind receipts
 to the actual Run/Task/Dispatch and owning coordinator. Authenticate
-`worker_done` by active runtime IDs and dispatched pane/assignee identity,
-then record its settlement even without a report. Require the report and
+`worker_done` against recorded owned Run/Task/Dispatch and dispatched
+pane/assignee identity. A delayed delivery may arrive after auto-close:
+require the IDs relevant to that event, not a still-live worker; deduplicate
+receipts and reject attribution to a superseding attempt. Record a valid
+settlement even without a report. Require the report and
 check evidence separately for acceptance; Task settlement is not acceptance.
 Workers normally close automatically; follow receipt `next` instructions and
 use `send` to continue your own finished worker rather than keeping it open
